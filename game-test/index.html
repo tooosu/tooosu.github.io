@@ -24,6 +24,7 @@ addEventListener('resize',fit);fit();
 const PAL={K:'#140e0c',S:'#f0c39c',s:'#d29a72',H:'#231917',R:'#b8262b',r:'#7a181c',W:'#f2ead8',w:'#c9bda5',
 B:'#74462a',b:'#4c2c1a',N:'#2b2526',n:'#171314',E:'#140e0c',P:'#221a1a',T:'#4d3322',t:'#33221a',C:'#c23a2b',M:'#8f3a3a',O:'#e3807c',G:'#d9b25a',
 V:'#9b4fd0',v:'#5f2a8a',X:'#e0533a',x:'#93301f',Y:'#f2c94c',L:'#2f9e4a',l:'#1d6b31',D:'#7a4528',d:'#4e2a17',g:'#9a7428',I:'#f28ab8',i:'#b8507e',U:'#3a6fd8',u:'#22449a',J:'#f08a24',j:'#a85810'};
+PAL.c='#c4844f';PAL.e='#9a6236'; // 地黒の肌(タルタル)
 // イメージカラー(2026-11-28 はちから)：服とカードの帯に使う
 const IC={nishida:['#2b2526'],nobisu:['#d9b25a'],tattan:['#d43a2f','#f2c94c','#2f9e4a'],yuna:['#f28ab8'],shoma:['#2f9e4a'],keisuke:['#f2ead8'],jiri:['#9b4fd0'],kochi:['#3a6fd8'],zekkocho:['#d43a2f'],hachi:['#f08a24']};
 function icBar(k,x,y,w,h){const c=IC[k];if(!c)return;g.fillStyle='#000';g.fillRect(x-1,y-1,w+2,h+2);const s=w/c.length;c.forEach((v,i)=>{g.fillStyle=v;g.fillRect(x+i*s,y,Math.ceil(s),h)})}
@@ -33,7 +34,7 @@ function make(build,blink){
   const px=(x,y,c)=>{if(x>=0&&x<GW&&y>=0&&y<GH)gr[y][x]=c};
   const rect=(x,y,w,h,c)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(x+i,y+j,c)};
   const eye=(x,y,w,h)=>{if(blink)rect(x,y+h-1,w,1,'E');else rect(x,y,w,h,'E')};
-  build({px,rect,eye});
+  build({px,rect,eye,blink});
   return paint(gr);
 }
 function paint(gr){ // 色のとなりの空白を黒い輪郭にして、キャンバスに描く
@@ -76,12 +77,16 @@ const DRAW=[
    rect(12,19,8,1,'H');rect(11,20,2,1,'H');rect(19,20,2,1,'H');
    rect(14,21,4,1,'M');rect(15,22,2,2,'H');
    px(20,16,'r');px(21,17,'r');px(20,18,'r');},
- d=>{face(d,{wide:1,low:1});body(d,{vest:'U',vd:'u'});const {rect}=d;
+ d0=>{const dk=c=>c==='S'?'c':c==='s'?'e':c; // タルタル：地黒(2026-11-30 はちから)。肌の色だけ濃くする
+   const d={...d0,px:(x,y,c)=>d0.px(x,y,dk(c)),rect:(x,y,w,h,c)=>d0.rect(x,y,w,h,dk(c))};
+   face(d,{wide:1,low:1});body(d,{vest:'U',vd:'u'});const {rect,px}=d;
    rect(7,5,18,6,'R');rect(8,4,16,1,'R');rect(7,10,18,1,'r');
    skull(d,11,6);skull(d,16,6);skull(d,21,6);
    rect(25,8,3,3,'R');rect(26,11,2,4,'r');
-   rect(17,14,5,4,'P');rect(8,12,9,1,'P');rect(22,13,2,1,'P');
-   rect(11,16,3,1,'E');rect(14,21,4,1,'M');},
+   rect(10,12,4,1,'H');rect(18,12,4,1,'H');px(9,13,'H');px(22,13,'H'); // 太いまゆ
+   if(d0.blink){rect(10,16,4,1,'E');rect(18,16,4,1,'E')}
+   else{rect(10,14,4,3,'W');rect(18,14,4,3,'W');rect(11,14,2,3,'E');rect(19,14,2,3,'E')} // はっきりした目(白目＋黒目)
+   rect(14,21,4,1,'M');px(13,22,'M');px(18,22,'M');},
  d=>{const {rect,px,eye}=d; // たったん：茶色のボブ＋ラスタ帽＋マフラータオル（レゲエ）
    rect(6,8,20,17,'D');face(d);body(d,{vest:'W',vd:'W',scarf:false});
    rect(6,12,3,13,'D');rect(23,12,3,13,'D');rect(6,24,4,1,'d');rect(22,24,4,1,'d');
@@ -173,7 +178,7 @@ const CREW={
  aipirate:{name:'AI海賊',title:'AI海賊',img:5,sc:.9,hp:200,dmg:48,rate:.9,range:12,spd:58,air:false,r:11,info:[]},
 };
 PAL.A='#4fd6ff';PAL.a='#1e7fa8';PAL.Q='#8c96a3';PAL.q='#5a636e';PAL.F='#3f9a4a';PAL.f='#2a6a33';
-// AI海賊・絶好調の人(仮の絵。顔写真をもらったら描き直す)
+// 絶好調の人は写真から(2026-11-30)
 // ハチ：工房の屋根から本人が顔を出している(名刺の写真から：長めのウェーブ髪＋明るいメッシュ・あごひげ・笑顔)
 const WORKSHOP=d=>{const {rect,px,eye}=d;
   rect(2,24,28,3,'J');rect(1,26,30,1,'j');rect(3,27,26,9,'B');rect(3,27,26,1,'b');
@@ -195,11 +200,19 @@ const AIPIRATE=d=>{const {rect,eye}=d;
   rect(10,14,12,4,'n');eye(11,15,3,2);eye(18,15,3,2);rect(11,15,3,2,'A');rect(18,15,3,2,'A');rect(13,20,6,1,'n');
   rect(7,5,18,6,'N');rect(8,4,16,1,'N');rect(7,10,18,1,'n');skull(d,16,6,'A');
   rect(13,23,6,3,'q');rect(3,27,26,9,'Q');rect(3,27,7,9,'q');rect(22,27,7,9,'q');rect(14,28,4,4,'A')};
-const ZEKKO=d=>{face(d,{wide:1});body(d,{vest:'R',vd:'r',scarf:false});const {rect,px}=d;
-  rect(5,7,22,4,'N');rect(8,2,16,6,'N');rect(4,9,24,2,'G');skull(d,16,3,'G');
-  rect(10,14,5,3,'P');rect(17,14,5,3,'P');rect(15,15,2,1,'P');px(11,14,'w');px(18,14,'w');
-  rect(12,19,8,2,'W');rect(11,19,1,1,'M');rect(20,19,1,1,'M');rect(13,21,6,1,'M');
-  rect(22,25,7,4,'B');rect(23,29,5,2,'b');rect(21,20,9,6,'F');rect(23,18,5,3,'F');px(22,21,'f');px(27,22,'f');px(25,19,'f')};
+const ZEKKO=d0=>{const dk=c=>c==='S'?'c':c==='s'?'e':c; // 絶好調の人：2枚目の写真から（黒の丸いキャップ・はみ出た茶髪・日焼け肌・まんまるの目・食いしばった歯・ほくろ・ネックレス・白T）
+  const d={...d0,px:(x,y,c)=>d0.px(x,y,dk(c)),rect:(x,y,w,h,c)=>d0.rect(x,y,w,h,dk(c))};
+  face(d,{wide:1,low:1});body(d,{vest:'R',vd:'r',scarf:false});const {rect,px}=d;
+  rect(6,9,3,6,'D');rect(23,9,3,6,'D');px(5,11,'D');px(5,13,'D');px(26,10,'D');px(26,13,'D');px(7,15,'D');px(24,15,'D');px(7,12,'d');px(24,11,'d'); // はみ出た茶髪
+  rect(10,2,12,1,'N');rect(8,3,16,1,'N');rect(7,4,18,5,'N');rect(6,9,20,2,'N');rect(6,10,20,1,'n');px(10,4,'P');rect(9,5,1,2,'P'); // 丸いキャップ
+  rect(10,11,3,1,'D');rect(15,11,2,1,'D');rect(19,11,2,1,'D');
+  rect(10,12,2,1,'H');rect(12,13,2,1,'H');rect(20,12,2,1,'H');rect(18,13,2,1,'H'); // 寄せたまゆ
+  if(d0.blink){rect(10,16,4,1,'E');rect(18,16,4,1,'E')}
+  else{rect(10,14,4,4,'W');rect(18,14,4,4,'W');rect(11,15,2,2,'E');rect(19,15,2,2,'E')} // まんまるの目(黒目のまわりに白目)
+  px(20,19,'n'); // ほくろ
+  rect(12,20,8,1,'M');rect(11,21,1,2,'M');rect(20,21,1,2,'M');rect(12,21,8,2,'W');rect(12,23,8,1,'M');px(14,21,'w');px(17,22,'w'); // 食いしばった歯
+  for(let i=0;i<4;i++){px(13+i,26+i,'Q');px(18-i,26+i,'Q')} // ネックレス
+  rect(24,29,6,4,'B');rect(25,33,4,2,'b');rect(23,23,8,6,'F');rect(25,21,4,2,'F');px(24,24,'f');px(29,25,'f');px(27,22,'f')};
 IMG.push({open:make(WORKSHOP,false),shut:make(WORKSHOP,true)},{open:make(AIPIRATE,false),shut:make(AIPIRATE,true)},{open:make(ZEKKO,false),shut:make(ZEKKO,true)});
 // 見習い水夫と樽ばくだんの絵
 const SAILOR=d=>{face(d);body(d,{vest:'W',vd:'w',scarf:false});const {rect,eye}=d;
@@ -209,17 +222,23 @@ const SAILOR=d=>{face(d);body(d,{vest:'W',vd:'w',scarf:false});const {rect,eye}=
 const BARREL=d=>{const {rect,px}=d;rect(8,8,16,24,'B');rect(7,11,18,18,'B');rect(7,13,18,2,'t');rect(7,25,18,2,'t');rect(10,10,3,20,'b');
   rect(15,3,2,5,'w');px(16,2,'Y');px(15,1,'X');px(17,1,'Y')};
 IMG.push({open:make(SAILOR,false),shut:make(SAILOR,true)},{open:make(BARREL,false),shut:make(BARREL,false)});
-// じり・ゆな・けいすけ・しょうま(仮の絵。顔写真が届いたら描き直す)
+// じり・けいすけ(仮の絵。顔写真が届いたら描き直す)／ゆな・しょうまは写真から
 const JIRI=d=>{face(d);body(d,{vest:'V',vd:'v',scarf:false});const {rect,px,eye}=d;
   rect(8,6,16,5,'H');rect(9,5,14,1,'H');rect(9,10,14,2,'H');rect(8,11,1,4,'H');rect(23,11,1,4,'H');
   rect(11,14,3,1,'H');rect(18,14,3,1,'H');eye(12,16,3,1);eye(18,16,3,1);
   rect(14,20,4,1,'M');rect(13,27,6,9,'w')};
-const YUNA=d=>{const {rect,px,eye}=d;
-  rect(6,8,20,22,'b');face(d);body(d,{vest:'I',vd:'i',scarf:false,ruffle:true});
-  rect(6,26,4,7,'b');rect(22,26,4,7,'b');rect(8,6,16,5,'b');rect(9,5,14,1,'b');rect(9,10,8,2,'b');rect(19,10,4,3,'b');
-  rect(21,4,4,3,'O');px(20,5,'O');px(25,5,'O');
-  eye(12,15,2,2);eye(18,15,2,2);px(10,18,'O');px(21,18,'O');
-  rect(13,20,6,1,'W');rect(14,21,4,1,'O')};
+PAL.Z='#ecc882';PAL.z='#b98d4e'; // ゆなの金髪
+const YUNA=d=>{const {rect,px}=d; // ゆな：写真から（黒のキャップ・明るい金髪のロング＋前髪・目を細めた笑顔・白のえりつきシャツ）
+  rect(6,9,20,21,'Z');face(d);body(d,{vest:'I',vd:'i',scarf:false});
+  rect(6,11,3,19,'Z');rect(23,11,3,19,'Z');rect(5,16,1,12,'Z');rect(26,16,1,12,'Z');
+  rect(6,26,3,5,'Z');rect(23,26,3,5,'Z');rect(7,18,1,8,'z');rect(24,15,1,9,'z');
+  rect(9,2,14,1,'N');rect(8,3,16,5,'N');rect(7,8,18,2,'N');rect(7,10,18,1,'n');rect(16,3,1,5,'n');px(16,2,'n');px(10,4,'P');rect(9,5,1,2,'P');
+  rect(8,11,16,2,'Z');rect(9,13,3,1,'Z');rect(14,13,3,1,'Z');rect(20,13,3,1,'Z');px(9,14,'Z');px(22,14,'Z');
+  rect(12,11,1,2,'z');rect(18,11,1,2,'z');
+  px(11,16,'E');rect(12,15,2,1,'E');px(14,16,'E');px(17,16,'E');rect(18,15,2,1,'E');px(20,16,'E');
+  rect(10,18,2,1,'O');rect(20,18,2,1,'O');
+  px(13,19,'M');rect(14,20,4,1,'M');px(18,19,'M');
+  rect(11,24,2,2,'W');px(13,25,'W');rect(19,24,2,2,'W');px(18,25,'W');px(11,25,'w');px(20,25,'w')};
 const KEISUKE=d=>{face(d);body(d,{vest:'W',vd:'w',scarf:false});const {rect,px,eye}=d;
   rect(7,5,18,6,'n');rect(8,4,16,1,'n');rect(7,10,18,1,'N');rect(9,11,6,1,'H');rect(19,11,4,1,'H');
   eye(12,16,2,1);eye(18,16,2,1);rect(15,20,2,1,'M');
