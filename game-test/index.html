@@ -317,6 +317,11 @@ const FOE={
 const FOE_UP=1.45; // 相手の強さ(調整用)
 for(const f of Object.values(FOE)){f.hp=Math.round(f.hp*FOE_UP);f.dmg=Math.round(f.dmg*FOE_UP)}
 const DEF={...CREW,...FOE};
+// 歩く速さ(2026-11-30 はちから：全体に遅くして、出す場所で戦術を組めるように。特攻役だけ速いまま)
+// 速い＝西田・侍・忍者・カモメ／ふつう＝30〜36／重い＝20台。ここだけ直せば全部に効く
+const SPD={nishida:60,sailor:50,aipirate:44,zekkocho:36,tattan:36,yuna:34,shoma:33,jiri:30,nobisu:28,keisuke:27,kochi:26,
+  snin:74,gull:66,ssam:60,crab:46,sarch:32,octo:30,kthrow:28,kbrute:26,sboss:23,boss:21,kboss:19};
+for(const [k,v] of Object.entries(SPD))DEF[k].spd=v;
 const POOL=['nishida','kochi','tattan','nobisu','jiri','yuna','keisuke','shoma','zekkocho','hachi','sailor','barrel','net'];   // 持っているカード(13枚から8枚えらぶ)
 const CARDS=POOL;
 const DECK_N=8;
@@ -769,11 +774,17 @@ function drawDeckEdit(){
     if(on){g.fillStyle='#7fe08a';g.fillRect(x+96,y+8,18,18);txt('✓',x+105,y+23,16,'#120f1c','center',false)}
     btns.push({x,y,w:122,h:124,fn:()=>{deckInfo=k;if(on)DECK=DECK.filter(q=>q!==k);else if(DECK.length<DECK_N)DECK.push(k);else toast={s:`デッキは${DECK_N}枚まで。先にどれかを外してね`,t:1.6}}})});
   const k=deckInfo||DECK[0]||POOL[0],d=DEF[k];
-  box(20,640,500,130,'#120f1c','#6b5a3a');
-  txt(d.name+(d.count?` ×${d.count}`:''),40,676,22,'#f4ecd8','left',false);txt(`${d.cost}コイン`,500,676,18,'#f2c94c','right',false);
-  if(d.title!==d.name)txt(d.title,40,702,15,'#ff8a8a','left',false);
-  d.info.forEach((l,j)=>txt('・'+l,40,728+j*22,15,'#d8d0c0','left',false));
-  txt(POOL.length<=DECK_N?'スタッフがそろうと、カードが増えて選べるようになります':'カードをタップで入れる・外す',W/2,800,14,'#8a93a8','center',false);
+  box(20,636,500,166,'#120f1c','#6b5a3a');
+  txt(d.name+(d.count?` ×${d.count}`:''),40,670,22,'#f4ecd8','left',false);txt(`${d.cost}コイン`,500,670,18,'#f2c94c','right',false);
+  if(d.title!==d.name)txt(d.title,40,694,15,'#ff8a8a','left',false);
+  d.info.forEach((l,j)=>txt('・'+l,40,718+j*21,15,'#d8d0c0','left',false));
+  // 能力値(2026-11-30 はちから：数字で出す)
+  const st=d.spell?(d.hold?[['威力',d.dmg],['範囲',d.rad],['足止め',d.hold+'秒']]:[['威力',d.dmg],['マストへ',d.tdmg],['範囲',d.rad]])
+    :d.struct?[['体力',d.hp],['持つ時間',d.life+'秒'],['AI海賊',d.every+'秒ごと']]
+    :[['体力',d.hp],['攻撃',d.dmg||'なし'],['速さ',d.spd],['射程',d.range]];
+  const cw=460/st.length;st.forEach(([l,v],j)=>{const sx=40+j*cw;g.fillStyle='#231d33';g.fillRect(sx,744,cw-8,46);
+    txt(l,sx+8,762,12,'#8a93a8','left',false);txt(String(v),sx+cw-16,784,20,'#f4ecd8','right',false)});
+  txt(POOL.length<=DECK_N?'スタッフがそろうと、カードが増えて選べるようになります':'カードをタップで入れる・外す',W/2,818,13,'#8a93a8','center',false);
   if(DECK.length===DECK_N)button('けってい',150,830,240,64,()=>{store('tooosu_deck',JSON.stringify(DECK));screen='title'},'#c8141b',28);
   else{box(150,830,240,64,'#2a2238','#4a3e5a');txt(`あと${DECK_N-DECK.length}枚えらんでね`,W/2,870,18,'#8a7f8a','center',false)}
 }
