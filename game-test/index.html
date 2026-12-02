@@ -820,7 +820,12 @@ function drawBattle(){
     else if(s.kind==='heart')g.drawImage(HEART,-8,-8,17,17);
     else if(s.kind==='bonsai'){g.rotate(T*8);g.fillStyle='#9a6234';g.fillRect(-7,1,14,9);g.fillStyle='#3b3434';g.fillRect(-7,3,14,1.5);g.fillRect(-7,7,14,1.5);g.fillStyle='#6b4528';g.fillRect(-1,-2,3,4);g.fillStyle='#3f9a4a';g.fillRect(-10,-10,20,9);g.fillStyle='#2a6a33';g.fillRect(-5,-13,10,4)}   // 樽の鉢の盆栽
     else if(s.kind==='baseball'){g.fillStyle='#000';g.beginPath();g.arc(0,0,7,0,7);g.fill();g.fillStyle='#f4ecd8';g.beginPath();g.arc(0,0,6,0,7);g.fill();g.fillStyle='#c8141b';g.fillRect(-3,-4,1,8);g.fillRect(2,-4,1,8)}
-    else if(s.kind==='star'){g.rotate(T*10);g.fillStyle='#ffd0e8';g.fillRect(-7,-2,14,4);g.fillRect(-2,-7,4,14);g.fillStyle='#fff';g.fillRect(-2,-2,4,4)}
+    else if(s.kind==='star'){   // ゆなの星：うしろにピンクのキラキラを引いて、金の五角星がくるくる回る
+      const an=Math.atan2(s.vy||0,s.vx||1);g.fillStyle='rgba(255,150,205,.75)';
+      for(let i=1;i<=3;i++){const d=i*8,r=3.4-i*.8;g.fillRect(-Math.cos(an)*d-r+Math.sin(T*20+i)*2,-Math.sin(an)*d-r,r*2,r*2)}
+      g.rotate(T*6);g.beginPath();for(let i=0;i<10;i++){const r=i%2?4.6:10.5,t=i*Math.PI/5-Math.PI/2;g.lineTo(Math.cos(t)*r,Math.sin(t)*r)}g.closePath();
+      g.fillStyle='#ffd84a';g.fill();g.lineWidth=2;g.strokeStyle='#5a2a3c';g.stroke();
+      g.fillStyle='#fff6c8';g.beginPath();g.arc(-2,-2.5,2.2,0,7);g.fill()}
     else if(s.kind==='ink'){g.fillStyle='#140e0c';g.beginPath();g.arc(0,0,6,0,7);g.fill()}
     else if(s.kind==='anchor'){g.rotate(T*9);g.fillStyle='#000';g.fillRect(-3,-10,6,20);g.fillRect(-9,4,18,6);g.fillStyle='#8c96a3';g.fillRect(-2,-9,4,18);g.fillRect(-8,5,16,4)}
     else if(s.kind==='arrow'){g.rotate(Math.atan2(s.vy||0,s.vx||1));g.fillStyle='#4c2c1a';g.fillRect(-10,-1,20,2);g.fillStyle='#c9ccd2';g.fillRect(8,-2,5,4);g.fillStyle='#f2ead8';g.fillRect(-12,-3,5,2);g.fillRect(-12,1,5,2)}
