@@ -156,7 +156,8 @@ const CREW={
  kochi:{name:'タルタル',title:'土佐の海賊',img:1,cost:7,hp:1400,dmg:120,rate:1.2,range:30,splash:82,   // 2026-12-03 はちから：7コスト・はんい 62→82
   spd:34,air:false,r:24,sc:1.85,
    info:['鉄球でまとめて攻撃。打たれ強い。空の敵は苦手','倒すたびテキーラで速くなる。4杯で寝る']},
- tattan:{name:'たったん',title:'愛されスター',img:2,cost:4,count:3,hp:300,dmg:30,rate:.5,range:140,spd:50,air:true,proj:'heart',r:15,
+ tattan:{name:'たったん',title:'愛されスター',img:2,cost:4,count:3,hp:250,   // 2026-12-03 はちから：体力300→250（3人それぞれ）
+  dmg:30,rate:.5,range:140,spd:50,air:true,proj:'heart',r:15,
    info:['3人組で、銃からハートの弾を連射。近くで倒れた敵が仲間に','775が大好き。ポウチャス！でハートの雨（回復）。たまに転ぶ']},
  nobisu:{name:'ノビスさま',title:'海賊団の用心棒',img:3,sc:1.85,cost:5,hp:1900,   // 2026-12-03 はちから：5コスト・体力1500→1900（引きつけ役はそのまま）
   dmg:90,rate:1.0,range:26,spd:40,air:false,guard:130,building:true,r:24,   // 2026-12-03 はちから：マスト・船長室（と建物）だけをねらう。近距離型に（射程90→26）
@@ -180,9 +181,11 @@ const CREW={
  net:{name:'投げ網',title:'投げ網',img:0,cost:2,spell:true,dmg:40,rad:62,hold:3,
    info:['船長室から投げて、敵を3秒つかまえる','空の敵にも当たる。相手の陣地にも投げられる']},
  // 錨ブーメラン（2026-12-02 はちから：新しい飛び道具）：投げた場所まで飛んで、船長室へもどる。行きと帰りに通った敵みんなに当たる
- boomer:{name:'錨ブーメラン',title:'錨ブーメラン',img:8,cost:3,spell:true,boom:true,dmg:120,rad:26,bdmg:150,
+ boomer:{name:'錨ブーメラン',title:'錨ブーメラン',img:8,cost:3,spell:true,boom:true,dmg:120,rad:40,   // 2026-12-03 はちから：当たるはんい 26→40（絵も同じ割合で大きく）
+  bdmg:150,
    info:['タップで向きを決めると、いちばん遠くまで飛んでもどってくる','行きと帰りに、通った敵みんなに当たる（空の敵にも）。橋もけずる']},
- hachi:{name:'ハチ',title:'AI海賊工房',img:4,cost:5,struct:true,hp:900,life:40,every:3.5,spawn:'aipirate',r:24,
+ hachi:{name:'ハチ',title:'AI海賊工房',img:4,cost:3,   // 2026-12-03 はちから：5→3コスト
+  struct:true,hp:900,life:40,every:3.5,spawn:'aipirate',r:24,
    info:['置くとAI海賊を出し続ける建物','40秒たつとこわれる']},
  zekkocho:{name:'絶好調の人',title:'エンターテイナー',img:6,cost:4,hp:560,dmg:95,rate:1.6,range:115,splash:55,spd:46,air:true,fly:true,proj:'bonsai',r:16,
    info:['空を飛んで、盆栽を投げてまとめて攻撃','空の敵にも当たる']},
@@ -911,7 +914,7 @@ function drawBattle(){
   for(const b of B.bombs){
     if(b.k==='boomer'){const im=item3D('anchor');   // 錨ブーメラン：うすい残像を2つ引いて、平らにくるくる回る
       for(let j=2;j>=0;j--){const p=boomPos({...b,t:b.t+j*.05});g.save();g.globalAlpha=j?.22/j:1;g.translate(p.x,p.y-12);g.rotate(T*14-j*.6);
-        if(im){const w=50,h=w*im.height/im.width;g.drawImage(im,-w/2,-h/2,w,h)}else{g.fillStyle='#8c96a3';g.fillRect(-3,-12,6,24);g.fillRect(-11,6,22,6)}g.restore()}
+        if(im){const w=50*DEF.boomer.rad/26,h=w*im.height/im.width;g.drawImage(im,-w/2,-h/2,w,h)}else{g.fillStyle='#8c96a3';g.fillRect(-3,-12,6,24);g.fillRect(-11,6,22,6)}g.restore()}
       continue}
     const d=DEF[b.k||'barrel'],ft=b.ft||.7,k=clamp(1-b.t/ft),sx=b.sx??b.x,sy=b.sy??(b.y-260);
     const x=sx+(b.x-sx)*k,y=sy+(b.y-sy)*k-Math.sin(Math.PI*k)*150;
